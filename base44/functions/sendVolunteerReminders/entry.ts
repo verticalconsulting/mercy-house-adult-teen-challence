@@ -15,13 +15,13 @@ Deno.serve(async (req) => {
     const in24 = new Date(now.getTime() + 24 * 60 * 60 * 1000);
     const in48 = new Date(now.getTime() + 48 * 60 * 60 * 1000);
 
-    const shifts = await base44.asServiceRole.entities.VolunteerShift.filter({ status: 'scheduled', reminder_sent: false });
-
-    const toRemind = shifts.filter(s => {
-      if (!s.event_date) return false;
-      const d = new Date(s.event_date);
-      return d >= in24 && d <= in48;
+    // The 24–48 hour window runs in the read instead of loading every shift.
+    const toRemind = await base44.asServiceRole.entities.VolunteerShift.filter({
+      status: 'scheduled',
+      reminder_sent: false,
+      event_date: { $gte: in24.toISOString(), $lte: in48.toISOString() }
     });
+    const checked = toRemind.length;
 
     let sent = 0;
     let failed = 0;
@@ -50,7 +50,7 @@ Deno.serve(async (req) => {
       }
     }
 
-    return Response.json({ sent, failed, checked: shifts.length });
+    return Response.json({ sent, failed, checked });
   } catch (error) {
     console.error('sendVolunteerReminders error:', error.message);
     return Response.json({ error: error.message }, { status: 500 });

@@ -10,12 +10,12 @@ import DonateButton from '../components/DonateButton';
 
 export default function MensCampus() {
   const { data: bedCounts } = useQuery({
-    queryKey: ['bedCounts'],
-    queryFn: () => base44.entities.BedCount.list(),
+    queryKey: ['bedCounts', 'mens'],
+    queryFn: () => base44.entities.BedCount.filter({ program_type: 'mens' }),
     initialData: []
   });
 
-  const mensBedData = bedCounts.find((bc) => bc.program_type === 'mens');
+  const mensBedData = bedCounts[0];
 
   return (
     <div className="w-full">

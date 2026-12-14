@@ -89,8 +89,8 @@ export default function WomensCampus() {
   const [selectedMedia, setSelectedMedia] = useState(null);
 
   const { data: bedCounts } = useQuery({
-    queryKey: ['bedCounts'],
-    queryFn: () => base44.entities.BedCount.list(),
+    queryKey: ['bedCounts', 'womens'],
+    queryFn: () => base44.entities.BedCount.filter({ program_type: 'womens' }),
     initialData: []
   });
 
@@ -99,7 +99,7 @@ export default function WomensCampus() {
     queryFn: () => base44.entities.WomensCampusMedia.filter({ published: true }, '-event_date'),
   });
 
-  const womensBedData = bedCounts.find((bc) => bc.program_type === 'womens');
+  const womensBedData = bedCounts[0];
 
   return (
     <div className="w-full">

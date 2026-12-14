@@ -36,8 +36,10 @@ export default function VolunteerManager() {
   const [bulkMessage, setBulkMessage] = useState('');
 
   const { data: volunteers = [], isLoading } = useQuery({
-    queryKey: ['volunteers'],
-    queryFn: () => base44.entities.Volunteer.list('-created_date')
+    queryKey: ['volunteers', statusFilter],
+    queryFn: () => statusFilter === 'all'
+      ? base44.entities.Volunteer.list('-created_date')
+      : base44.entities.Volunteer.filter({ status: statusFilter }, '-created_date')
   });
 
   // Upcoming events (Google Calendar via the women's center calendar function).
@@ -132,9 +134,14 @@ export default function VolunteerManager() {
     onError: (e) => toast.error(e?.data?.error || e?.message || 'Failed to send bulk SMS')
   });
 
-  const filteredVolunteers = volunteers.filter(v =>
-    statusFilter === 'all' || v.status === statusFilter
-  );
+  // The status filter runs in the read, so the loaded list is already filtered.
+  const filteredVolunteers = volunteers;
+
+  // Selections only ever cover the loaded rows, so start fresh when the filter changes.
+  const handleStatusFilterChange = (value) => {
+    setStatusFilter(value);
+    setSelectedIds(new Set());
+  };
 
   const toggleSelect = (id) => {
     setSelectedIds(prev => {
@@ -203,7 +210,7 @@ export default function VolunteerManager() {
             <BellRing className="w-5 h-5 mr-2" />
             {sendRemindersMutation.isPending ? 'Sending…' : 'Send Shift Reminders'}
           </Button>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <Select value={statusFilter} onValueChange={handleStatusFilterChange}>
             <SelectTrigger className="w-48 text-lg h-12">
               <SelectValue placeholder="Filter by status" />
             </SelectTrigger>

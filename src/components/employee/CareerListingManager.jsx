@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -48,13 +48,24 @@ export default function CareerListingManager() {
   const [formData, setFormData] = useState(EMPTY_FORM);
   const queryClient = useQueryClient();
 
-  const { data: listings } = useQuery({
+  const {
+    data: listingPages,
+    hasNextPage: hasMoreListings,
+    fetchNextPage: fetchMoreListings,
+    isFetchingNextPage: isLoadingMoreListings,
+  } = useInfiniteQuery({
     queryKey: ['careerListings'],
-    queryFn: () => base44.entities.CareerListing.list('-created_date'),
-    initialData: [],
-    initialDataUpdatedAt: 0,
+    queryFn: ({ pageParam }) =>
+      base44.entities.CareerListing.list({
+        sort: '-created_date',
+        limit: 50,
+        ...(pageParam ? { cursor: pageParam } : {}),
+      }),
+    initialPageParam: null,
+    getNextPageParam: (lastPage) => (lastPage?.has_more ? lastPage.next_cursor : undefined),
     staleTime: 60 * 1000
   });
+  const listings = listingPages?.pages.flatMap((page) => page.items) ?? [];
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.CareerListing.create(data),
@@ -271,6 +282,16 @@ export default function CareerListingManager() {
           </Card>
         ))}
       </div>
+      {hasMoreListings && (
+        <Button
+          variant="outline"
+          onClick={() => fetchMoreListings()}
+          disabled={isLoadingMoreListings}
+          className="w-full"
+        >
+          {isLoadingMoreListings ? 'Loading…' : 'Load more listings'}
+        </Button>
+      )}
     </div>
   );
 }

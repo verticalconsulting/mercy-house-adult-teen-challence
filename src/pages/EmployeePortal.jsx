@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -110,13 +110,24 @@ export default function EmployeePortal() {
     setTimeout(() => setIsRefreshing(false), 500);
   };
 
-  const { data: applications } = useQuery({
+  const {
+    data: applicationPages,
+    hasNextPage: hasMoreApplications,
+    fetchNextPage: fetchMoreApplications,
+    isFetchingNextPage: isLoadingMoreApplications,
+  } = useInfiniteQuery({
     queryKey: ['applications'],
-    queryFn: () => base44.entities.Application.list('-created_date'),
-    initialData: [],
-    initialDataUpdatedAt: 0,
+    queryFn: ({ pageParam }) =>
+      base44.entities.Application.list({
+        sort: '-created_date',
+        limit: 50,
+        ...(pageParam ? { cursor: pageParam } : {}),
+      }),
+    initialPageParam: null,
+    getNextPageParam: (lastPage) => (lastPage?.has_more ? lastPage.next_cursor : undefined),
     staleTime: 60 * 1000
   });
+  const applications = applicationPages?.pages.flatMap((page) => page.items) ?? [];
 
   const { data: bedCounts } = useQuery({
     queryKey: ['bedCounts'],
@@ -174,9 +185,15 @@ export default function EmployeePortal() {
     onMutate: async ({ id, data }) => {
       await queryClient.cancelQueries({ queryKey: ['applications'] });
       const previousApplications = queryClient.getQueryData(['applications']);
-      
-      queryClient.setQueryData(['applications'], (old) => 
-        old?.map((app) => app.id === id ? { ...app, ...data } : app)
+
+      queryClient.setQueryData(['applications'], (old) =>
+        old ? {
+          ...old,
+          pages: old.pages.map((page) => ({
+            ...page,
+            items: page.items.map((app) => app.id === id ? { ...app, ...data } : app),
+          })),
+        } : old
       );
       
       return { previousApplications };
@@ -414,6 +431,17 @@ export default function EmployeePortal() {
                     </Card>
                   ))}
                 </div>
+
+                {hasMoreApplications && (
+                  <Button
+                    variant="outline"
+                    onClick={() => fetchMoreApplications()}
+                    disabled={isLoadingMoreApplications}
+                    className="w-full mt-3"
+                  >
+                    {isLoadingMoreApplications ? 'Loading…' : 'Load more applications'}
+                  </Button>
+                )}
               </div>
 
               <div>

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -33,13 +33,24 @@ export default function EventManager() {
 
   const queryClient = useQueryClient();
 
-  const { data: events, isLoading } = useQuery({
+  const {
+    data: eventPages,
+    hasNextPage: hasMoreEvents,
+    fetchNextPage: fetchMoreEvents,
+    isFetchingNextPage: isLoadingMoreEvents,
+  } = useInfiniteQuery({
     queryKey: ['events'],
-    queryFn: () => base44.entities.Event.list('-event_date'),
-    initialData: [],
-    initialDataUpdatedAt: 0,
+    queryFn: ({ pageParam }) =>
+      base44.entities.Event.list({
+        sort: '-event_date',
+        limit: 50,
+        ...(pageParam ? { cursor: pageParam } : {}),
+      }),
+    initialPageParam: null,
+    getNextPageParam: (lastPage) => (lastPage?.has_more ? lastPage.next_cursor : undefined),
     staleTime: 60 * 1000
   });
+  const events = eventPages?.pages.flatMap((page) => page.items) ?? [];
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Event.create(data),
@@ -353,6 +364,16 @@ export default function EventManager() {
           </Card>
         ))}
       </div>
+      {hasMoreEvents && (
+        <Button
+          variant="outline"
+          onClick={() => fetchMoreEvents()}
+          disabled={isLoadingMoreEvents}
+          className="w-full"
+        >
+          {isLoadingMoreEvents ? 'Loading…' : 'Load more events'}
+        </Button>
+      )}
     </div>
   );
 }

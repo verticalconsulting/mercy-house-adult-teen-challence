@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -35,11 +35,34 @@ export default function VolunteerManager() {
   const [bulkRole, setBulkRole] = useState('');
   const [bulkMessage, setBulkMessage] = useState('');
 
-  const { data: volunteers = [], isLoading } = useQuery({
+  const {
+    data: volunteerPages,
+    isLoading,
+    hasNextPage: hasMoreVolunteers,
+    fetchNextPage: fetchMoreVolunteers,
+    isFetchingNextPage: isLoadingMoreVolunteers,
+  } = useInfiniteQuery({
     queryKey: ['volunteers', statusFilter],
-    queryFn: () => statusFilter === 'all'
-      ? base44.entities.Volunteer.list('-created_date')
-      : base44.entities.Volunteer.filter({ status: statusFilter }, '-created_date')
+    queryFn: ({ pageParam }) => {
+      const options = {
+        sort: '-created_date',
+        limit: 50,
+        ...(pageParam ? { cursor: pageParam } : {}),
+      };
+      return statusFilter === 'all'
+        ? base44.entities.Volunteer.list(options)
+        : base44.entities.Volunteer.filter({ status: statusFilter }, options);
+    },
+    initialPageParam: null,
+    getNextPageParam: (lastPage) => (lastPage?.has_more ? lastPage.next_cursor : undefined),
+  });
+  const volunteers = volunteerPages?.pages.flatMap((page) => page.items) ?? [];
+
+  const { data: volunteerCount } = useQuery({
+    queryKey: ['volunteers-count', statusFilter],
+    queryFn: () => base44.entities.Volunteer.count(
+      statusFilter === 'all' ? {} : { status: statusFilter }
+    ),
   });
 
   // Upcoming events (Google Calendar via the women's center calendar function).
@@ -196,7 +219,7 @@ export default function VolunteerManager() {
         <div>
           <h2 className="text-3xl md:text-4xl font-bold text-navy dark:text-gold">Volunteer Applications</h2>
           <p className="text-lg md:text-xl text-slate-600 dark:text-slate-300 mt-2">
-            {filteredVolunteers.length} {statusFilter === 'all' ? 'total' : statusFilter} applications
+            {volunteerCount ?? filteredVolunteers.length} {statusFilter === 'all' ? 'total' : statusFilter} applications
           </p>
         </div>
 
@@ -332,6 +355,17 @@ export default function VolunteerManager() {
             );
           })}
         </div>
+      )}
+
+      {hasMoreVolunteers && (
+        <Button
+          variant="outline"
+          onClick={() => fetchMoreVolunteers()}
+          disabled={isLoadingMoreVolunteers}
+          className="w-full text-lg h-12"
+        >
+          {isLoadingMoreVolunteers ? 'Loading…' : 'Load more applications'}
+        </Button>
       )}
 
       {/* Bulk Assign to Event Dialog */}

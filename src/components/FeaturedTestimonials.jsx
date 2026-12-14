@@ -7,7 +7,9 @@ export default function FeaturedTestimonials() {
   const { data: testimonials = [] } = useQuery({
     queryKey: ['featured-testimonials'],
     queryFn: () => base44.entities.Testimonial.filter({ featured: true, published: true }, '-created_date', 3),
-    initialData: []
+    initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 10 * 60 * 1000
   });
 
   if (testimonials.length === 0) return null;

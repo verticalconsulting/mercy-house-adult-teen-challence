@@ -65,6 +65,8 @@ export default function CampaignManager() {
     queryKey: ['campaigns'],
     queryFn: () => base44.entities.Campaign.list('-created_date'),
     initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 60 * 1000,
   });
 
   const createMutation = useMutation({

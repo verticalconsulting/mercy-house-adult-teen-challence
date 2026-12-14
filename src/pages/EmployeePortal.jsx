@@ -113,13 +113,17 @@ export default function EmployeePortal() {
   const { data: applications } = useQuery({
     queryKey: ['applications'],
     queryFn: () => base44.entities.Application.list('-created_date'),
-    initialData: []
+    initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 60 * 1000
   });
 
   const { data: bedCounts } = useQuery({
     queryKey: ['bedCounts'],
     queryFn: () => base44.entities.BedCount.list(),
-    initialData: []
+    initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 60 * 1000
   });
 
   const mensBedData = bedCounts.find(bc => bc.program_type === 'mens') || { program_type: 'mens', total_beds: 0, occupied_beds: 0, waitlist_count: 0 };

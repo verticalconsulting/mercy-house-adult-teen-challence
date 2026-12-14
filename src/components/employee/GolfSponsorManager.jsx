@@ -29,7 +29,9 @@ export default function GolfSponsorManager() {
   const { data: sponsors } = useQuery({
     queryKey: ['golfSponsors'],
     queryFn: () => base44.entities.GolfSponsor.list('display_order'),
-    initialData: []
+    initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 60 * 1000
   });
 
   const createMutation = useMutation({

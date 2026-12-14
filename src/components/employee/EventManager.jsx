@@ -36,7 +36,9 @@ export default function EventManager() {
   const { data: events, isLoading } = useQuery({
     queryKey: ['events'],
     queryFn: () => base44.entities.Event.list('-event_date'),
-    initialData: []
+    initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 60 * 1000
   });
 
   const createMutation = useMutation({

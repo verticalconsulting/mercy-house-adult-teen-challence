@@ -25,6 +25,7 @@ export default function BedCountVisibilityToggle() {
       );
       return items[0] || null;
     },
+    staleTime: 5 * 60 * 1000,
   });
 
   // Default to visible until an admin explicitly hides it.

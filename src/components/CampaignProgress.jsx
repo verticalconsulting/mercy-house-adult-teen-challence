@@ -15,6 +15,8 @@ export default function CampaignProgress({ campaignId, showDonateButton = true, 
       ? base44.entities.Campaign.filter({ id: campaignId, active: true })
       : base44.entities.Campaign.filter({ active: true, featured: true }),
     initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 5 * 60 * 1000,
   });
 
   if (isLoading) return null;

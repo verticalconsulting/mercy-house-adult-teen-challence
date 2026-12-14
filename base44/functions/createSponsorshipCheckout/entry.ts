@@ -60,8 +60,9 @@ Deno.serve(async (req) => {
       mode: 'subscription',
       line_items: [{ price: price.id, quantity: 1 }],
       customer_email: email || undefined,
-      success_url: `${appUrl}/SponsorStudent?sponsorship=success`,
-      cancel_url: `${appUrl}/SponsorStudent?sponsorship=cancelled`,
+      // Real route for the Sponsor a Student page (createPageUrl override).
+      success_url: `${appUrl}/donate-sponsor-student?sponsorship=success`,
+      cancel_url: `${appUrl}/donate-sponsor-student?sponsorship=cancelled`,
       subscription_data: {
         metadata: {
           base44_app_id: Deno.env.get('BASE44_APP_ID'),

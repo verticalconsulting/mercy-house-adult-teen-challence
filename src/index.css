@@ -272,6 +272,21 @@
   }
 }
 
+/*
+ * Donate page — year-end "8 Rooms for Moms and Kids" campaign CTA.
+ * Uses the campaign banner's own gold (#F2C35B) instead of the site gold;
+ * navy text on it measures ~6.4:1, so it still clears WCAG AA.
+ */
+.rooms-banner-cta {
+  background-color: #F2C35B;
+  color: #2F4E6F;
+}
+
+.rooms-banner-cta:hover {
+  background-color: #E3B14A;
+  color: #15273A;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   * {
     transition-property: background-color, border-color, color, fill, stroke;

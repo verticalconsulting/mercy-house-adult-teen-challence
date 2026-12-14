@@ -31,6 +31,7 @@ export default function WomensCampusMediaManager() {
   const { data: media = [], isLoading } = useQuery({
     queryKey: ['womensCampusMedia'],
     queryFn: () => base44.entities.WomensCampusMedia.list('-event_date'),
+    staleTime: 60 * 1000,
   });
 
   const createMutation = useMutation({

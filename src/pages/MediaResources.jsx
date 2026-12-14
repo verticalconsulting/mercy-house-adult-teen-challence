@@ -30,7 +30,9 @@ export default function MediaResources() {
   const { data: items = [], isLoading } = useQuery({
     queryKey: ['mediaResources'],
     queryFn: () => base44.entities.MediaResource.list('-created_date', 100),
-    initialData: []
+    initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 10 * 60 * 1000
   });
 
   const filtered = items.filter((i) => filter === 'all' ? true : i.media_type === filter);

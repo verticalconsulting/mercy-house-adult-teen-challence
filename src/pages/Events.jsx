@@ -29,7 +29,9 @@ export default function Events() {
       }
       return base44.entities.Event.filter(query, 'event_date');
     },
-    initialData: []
+    initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 2 * 60 * 1000
   });
 
   const handleRefresh = async () => {

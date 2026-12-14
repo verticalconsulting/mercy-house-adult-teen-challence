@@ -33,6 +33,8 @@ export default function SearchConsoleSummary() {
       return mh ? [mh] : [];
     },
     initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 10 * 60 * 1000,
   });
 
   const latest = snapshots?.items?.[0] || snapshots?.[0] || null;

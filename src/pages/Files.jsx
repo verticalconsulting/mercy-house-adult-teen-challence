@@ -10,6 +10,8 @@ export default function Files() {
     queryKey: ['documentResources'],
     queryFn: () => base44.entities.DocumentResource.filter({ published: true }, 'display_order'),
     initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 10 * 60 * 1000,
   });
 
   // The Files page is public, so a signed-out visitor is anonymous, not an error.

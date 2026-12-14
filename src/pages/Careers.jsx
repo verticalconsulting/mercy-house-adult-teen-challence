@@ -21,7 +21,9 @@ export default function Careers() {
   const { data: listings = [], isLoading } = useQuery({
     queryKey: ['careerListings'],
     queryFn: () => base44.entities.CareerListing.list('-created_date'),
-    initialData: []
+    initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 5 * 60 * 1000
   });
 
   return (

@@ -37,7 +37,9 @@ export default function TestimonialManager() {
   const { data: testimonials = [], isLoading } = useQuery({
     queryKey: ['testimonials'],
     queryFn: () => base44.entities.Testimonial.list('-created_date'),
-    initialData: []
+    initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 60 * 1000
   });
 
   const createMutation = useMutation({

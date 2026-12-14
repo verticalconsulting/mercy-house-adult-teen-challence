@@ -12,7 +12,9 @@ export default function MensCampus() {
   const { data: bedCounts } = useQuery({
     queryKey: ['bedCounts', 'mens'],
     queryFn: () => base44.entities.BedCount.filter({ program_type: 'mens' }),
-    initialData: []
+    initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 5 * 60 * 1000
   });
 
   const mensBedData = bedCounts[0];

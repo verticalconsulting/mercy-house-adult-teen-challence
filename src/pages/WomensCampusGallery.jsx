@@ -113,6 +113,7 @@ export default function WomensCampusGallery() {
   const { data: media = [], isLoading } = useQuery({
     queryKey: ['womensCampusMedia'],
     queryFn: () => base44.entities.WomensCampusMedia.filter({ published: true }, '-event_date'),
+    staleTime: 10 * 60 * 1000,
   });
 
   const filtered = filter === 'all' ? media : media.filter((m) => m.media_type === filter);

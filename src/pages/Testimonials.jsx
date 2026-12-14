@@ -11,7 +11,9 @@ export default function Testimonials() {
   const { data: testimonials = [], isLoading } = useQuery({
     queryKey: ['testimonials'],
     queryFn: () => base44.entities.Testimonial.filter({ published: true }, '-created_date'),
-    initialData: []
+    initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 10 * 60 * 1000
   });
 
   const handleRefresh = async () => {

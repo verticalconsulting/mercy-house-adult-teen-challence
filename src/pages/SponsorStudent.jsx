@@ -12,7 +12,9 @@ export default function SponsorStudent() {
   const { data: residents, isLoading } = useQuery({
     queryKey: ['residents'],
     queryFn: () => base44.entities.Resident.filter({ available_for_sponsorship: true }),
-    initialData: []
+    initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 5 * 60 * 1000
   });
 
   return (

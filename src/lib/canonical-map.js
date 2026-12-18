@@ -60,7 +60,14 @@ export const CANONICAL_ROUTES = [
   // Live public routes absent from the supplied canonical map. Kept indexable
   // because they are real pages a visitor can reach from the footer; flagged
   // to the site owner to confirm against the original CSV.
-  { path: '/thrift-store', legacy: ['/superthrift'] },
+  //
+  // /thrift-store is the exception. The page is a client-side redirect to
+  // https://mercyhouseatc.superthriftdeals.org, so the prerenderer snapshots
+  // that other domain's page under our URL — a cross-domain duplicate that was
+  // being submitted in the sitemap. HadoSEO 301s both it and /superthrift
+  // straight to the shop; the noindex flag here is the fallback if that rule is
+  // ever missing. See docs/hado-redirects.csv.
+  { path: '/thrift-store', noindex: true, legacy: [] },
   { path: '/womens-center-calendar', legacy: [] },
 
   // Routed and linked from the main nav, but a staff-facing document hub

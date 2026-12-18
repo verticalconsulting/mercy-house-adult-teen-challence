@@ -13,7 +13,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "prebuild": "node scripts/generate-sitemap.mjs",
-    "verify:seo": "node scripts/verify-rendered-seo.mjs"
+    "verify:seo": "node scripts/verify-rendered-seo.mjs",
+    "redirects:hado": "node scripts/generate-hado-redirects.mjs"
   },
   "dependencies": {
     "@base44/sdk": "^0.8.67",

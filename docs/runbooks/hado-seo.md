@@ -36,8 +36,8 @@ behind it is stale*:
   can produce that: `useDocumentMeta` writes both tags, and the
   `mercyhouseworks.org` references were removed in Task 5. The deployed build
   therefore **predates this branch**.
-- All **30 legacy redirects** return the wrong status — the CSV below has not
-  been imported yet.
+- All **30 legacy redirects** return the wrong status — `docs/hado-redirects.csv`
+  has not been imported yet.
 - The five `/testimonies/:slug` pages serve **identical bodies** and share one
   title: those routes do not exist in the deployed build, so the SPA fallback
   answers them.
@@ -60,17 +60,23 @@ the before/after comparison.
    snapshots the loading skeleton, and Hado then caches a page whose `<h1>`
    is empty. `scripts/verify-rendered-seo.mjs` fails explicitly on this with
    "snapshot likely captured before data loaded".
-4. **Redirects:** bulk-import `docs/hado-redirects.csv` (30 rows, all 301).
-   It is generated from `LEGACY_REDIRECTS` in `src/lib/canonical-map.js`.
-   Regenerate rather than hand-editing it — the canonical map is the source
-   of truth, and a hand-edited CSV will drift:
+4. **Redirects:** bulk-import `docs/hado-redirects.csv` (32 rules: the 30
+   legacy paths plus `/superthrift` and `/thrift-store`, which 301 to the
+   shop's own subdomain). It is generated from `LEGACY_REDIRECTS` in
+   `src/lib/canonical-map.js`, in Hado's import format
+   (`source,destination,type,status_code,notes`). Regenerate rather than
+   hand-editing it — the canonical map is the source of truth, and a
+   hand-edited CSV will drift:
 
    ```bash
-   npm run build   # regenerates sitemap.xml too
+   npm run redirects:hado
    ```
 
-   To regenerate just the CSV, re-run the one-liner recorded in the Task 10
-   ledger entry, or add a script if this becomes routine.
+   Hado applies rules top to bottom, so any wildcard you add later must sit
+   below the specific paths. Trailing-slash variants (`/donate/`) are not
+   expressible as CSV rows; the self-referencing canonical tags already
+   consolidate them, and Hado's domain settings take a trailing-slash
+   preference if the plan offers one.
 5. Store the API key in the team password manager. No code in this repo needs
    it — `verify:seo` works against the public origin.
 6. Work through **Domain Settings** below.

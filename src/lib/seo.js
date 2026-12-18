@@ -189,6 +189,7 @@ export const pageSeo = {
     description:
       'Shop at SuperThrift, a social enterprise of Mercy House Adult & Teen Challenge where every purchase funds faith-based recovery. Shop with purpose today.',
     path: '/thrift-store',
+    noindex: true,
   },
   '/vehicle-donation-program': {
     title: 'Donate Your Vehicle | Mercy House Adult & Teen Challenge',

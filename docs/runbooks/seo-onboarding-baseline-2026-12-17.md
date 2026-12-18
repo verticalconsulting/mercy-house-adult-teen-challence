@@ -2,7 +2,9 @@
 
 **Site:** https://mercyhouseatc.com · **Audited:** 2026-12-17 · **Last publish:** 2026-12-14
 **Stack:** Base44 (Vite + React SPA) behind HadoSEO prerendering. No SSR.
-**Scope:** Phase 0 of `site-seo-aeo-geo-onboarding` — intake, baseline, rendering gate. No code changed yet.
+**Scope:** Phase 0 of `site-seo-aeo-geo-onboarding` — intake, baseline, rendering gate.
+
+> **Update 2026-12-18 (track 1):** `/thrift-store` is now `noindex` in the canonical map and out of `public/sitemap.xml` (regenerated: 30 URLs, `/refer` included, pending testimony URLs excluded). `docs/hado-redirects.csv` was rewritten in HadoSEO's import format (`source,destination,type,status_code,notes`, 32 rules); the previous `source,destination,type` file was not importable. Remaining owner steps: import the CSV, publish, resubmit the sitemap.
 
 ---
 

@@ -182,11 +182,14 @@ Deno.serve(async (req) => {
           }
         }
 
-        if (session.customer_email) {
+        // Embedded Checkout collects the email in the form, so it lives on
+        // customer_details rather than customer_email.
+        const recipient = session.customer_email || session.customer_details?.email;
+        if (recipient) {
           const { subject, body } = thankYouMessage(donationType, giftAmount(session.amount_total));
           try {
             await base44.asServiceRole.integrations.Core.SendEmail({
-              to: session.customer_email,
+              to: recipient,
               subject,
               body,
             });

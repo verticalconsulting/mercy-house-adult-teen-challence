@@ -5,6 +5,8 @@ const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY'));
 
 const SPONSORSHIP_PRODUCT_NAME = 'Mercy House Student Sponsorship';
 const SPONSORSHIP_AMOUNT_CENTS = 4000; // $40.00 / month
+// Virtuous project 32 — "Student Sponsorship" (code is the exact string in Virtuous).
+const VIRTUOUS_PROJECT_CODE = 'Student Sponsorship';
 
 /*
  * Returns the recurring Stripe Price for the student sponsorship plan,
@@ -50,30 +52,58 @@ async function getOrCreateSponsorshipPrice() {
 
 Deno.serve(async (req) => {
   try {
-    const { email, residentId, residentName } = await req.json();
+    const { email, residentId, residentName, embedded } = await req.json();
     const appUrl = getSafeAppUrl(req);
 
     const price = await getOrCreateSponsorshipPrice();
 
-    const session = await stripe.checkout.sessions.create({
-      payment_method_types: ['card'],
-      mode: 'subscription',
+    // Publishable keys are public by design (they ship to the browser). The
+    // embedded form needs it; if it isn't configured we fall back to the
+    // hosted redirect so sponsorship checkout never breaks.
+    const publishableKey = Deno.env.get('STRIPE_PUBLISHABLE_KEY') || '';
+    const useEmbedded = Boolean(embedded) && publishableKey.startsWith('pk_');
+
+    const metadata = {
+      base44_app_id: Deno.env.get('BASE44_APP_ID'),
+      donation_type: 'student_sponsorship',
+      virtuous_project_code: VIRTUOUS_PROJECT_CODE,
+    };
+
+    const common = {
+      mode: 'subscription' as const,
       line_items: [{ price: price.id, quantity: 1 }],
       customer_email: email || undefined,
-      success_url: `${appUrl}/SponsorStudent?sponsorship=success`,
-      cancel_url: `${appUrl}/SponsorStudent?sponsorship=cancelled`,
+      billing_address_collection: 'required' as const,
+      phone_number_collection: { enabled: true },
       subscription_data: {
         metadata: {
-          base44_app_id: Deno.env.get('BASE44_APP_ID'),
-          donation_type: 'student_sponsorship',
+          ...metadata,
           resident_id: residentId || '',
           resident_name: residentName || '',
         },
       },
-      metadata: {
-        base44_app_id: Deno.env.get('BASE44_APP_ID'),
-        donation_type: 'student_sponsorship',
-      },
+      metadata,
+    };
+
+    if (useEmbedded) {
+      // 'embedded' is the ui_mode value for the SDK-pinned API version
+      // (2024-12-18.acacia). Newer API versions rename it to 'embedded_page'.
+      // Payment methods are left to the Dashboard so Apple Pay / Google Pay /
+      // Link can appear.
+      const session = await stripe.checkout.sessions.create({
+        ...common,
+        ui_mode: 'embedded',
+        redirect_on_completion: 'if_required',
+        return_url: `${appUrl}/SponsorStudent?sponsorship=success&session_id={CHECKOUT_SESSION_ID}`,
+      });
+      return Response.json({ client_secret: session.client_secret, publishable_key: publishableKey });
+    }
+
+    const session = await stripe.checkout.sessions.create({
+      ...common,
+      payment_method_types: ['card'],
+      success_url: `${appUrl}/SponsorStudent?sponsorship=success`,
+      cancel_url: `${appUrl}/SponsorStudent?sponsorship=cancelled`,
     });
 
     return Response.json({ url: session.url });

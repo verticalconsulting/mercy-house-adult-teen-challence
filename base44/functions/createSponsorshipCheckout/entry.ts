@@ -90,8 +90,12 @@ Deno.serve(async (req) => {
       // (2024-12-18.acacia). Newer API versions rename it to 'embedded_page'.
       // Payment methods are left to the Dashboard so Apple Pay / Google Pay /
       // Link can appear.
+      // Optional: a Dashboard payment method configuration (pmc_...). These IDs
+      // are per mode (test vs live), so it comes from an env var, not code.
+      const paymentMethodConfiguration = Deno.env.get('STRIPE_PAYMENT_METHOD_CONFIG') || undefined;
       const session = await stripe.checkout.sessions.create({
         ...common,
+        payment_method_configuration: paymentMethodConfiguration,
         ui_mode: 'embedded',
         redirect_on_completion: 'if_required',
         return_url: `${appUrl}/SponsorStudent?sponsorship=success&session_id={CHECKOUT_SESSION_ID}`,

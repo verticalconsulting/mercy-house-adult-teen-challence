@@ -19,8 +19,22 @@ export default function SearchConsoleSummary() {
 
   const { data: snapshots, isLoading, isError } = useQuery({
     queryKey: ['searchConsoleSnapshots'],
-    queryFn: () => base44.entities.SearchConsoleSnapshot.filter({}, { sort: '-created_date', limit: 1 }),
+    queryFn: async () => {
+      // The latest snapshot may be for a different verified property; only
+      // show the one for mercyhouseatc.com.
+      const page = await base44.entities.SearchConsoleSnapshot.filter(
+        {},
+        { sort: '-created_date', limit: 20 }
+      );
+      const items = page.items || [];
+      const mh = items.find(s =>
+        (s.site_url || '').toLowerCase().includes('mercyhouseatc.com')
+      );
+      return mh ? [mh] : [];
+    },
     initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 10 * 60 * 1000,
   });
 
   const latest = snapshots?.items?.[0] || snapshots?.[0] || null;

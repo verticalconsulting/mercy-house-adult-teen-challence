@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -22,12 +22,26 @@ export default function UserManagement() {
   const { data: users = [], isLoading } = useQuery({
     queryKey: ['users'],
     queryFn: () => base44.entities.User.list(),
+    staleTime: 60 * 1000,
   });
 
-  const { data: pendingInvites = [] } = useQuery({
+  const {
+    data: invitePages,
+    hasNextPage: hasMoreInvites,
+    fetchNextPage: fetchMoreInvites,
+    isFetchingNextPage: isLoadingMoreInvites,
+  } = useInfiniteQuery({
     queryKey: ['pendingInvites'],
-    queryFn: () => base44.entities.PendingInvite.list('-created_date'),
+    queryFn: ({ pageParam }) =>
+      base44.entities.PendingInvite.list({
+        sort: '-created_date',
+        limit: 100,
+        ...(pageParam ? { cursor: pageParam } : {}),
+      }),
+    initialPageParam: null,
+    getNextPageParam: (lastPage) => (lastPage?.has_more ? lastPage.next_cursor : undefined),
   });
+  const pendingInvites = invitePages?.pages.flatMap((page) => page.items) ?? [];
 
   const updateRoleMutation = useMutation({
     mutationFn: ({ id, role }) => base44.entities.User.update(id, { role }),
@@ -143,6 +157,17 @@ export default function UserManagement() {
                   </div>
                 </div>
               ))}
+
+              {hasMoreInvites && (
+                <Button
+                  variant="outline"
+                  onClick={() => fetchMoreInvites()}
+                  disabled={isLoadingMoreInvites}
+                  className="w-full"
+                >
+                  {isLoadingMoreInvites ? 'Loading…' : 'Load more invitations'}
+                </Button>
+              )}
 
               {users.map((u) => (
                 <div key={u.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">

@@ -24,6 +24,7 @@ export default function MaintenanceBannerToggle() {
       );
       return items[0] || null;
     },
+    staleTime: 5 * 60 * 1000,
   });
 
   const enabled = setting?.value === 'true';

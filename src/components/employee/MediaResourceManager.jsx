@@ -83,7 +83,9 @@ export default function MediaResourceManager() {
   const { data: items = [] } = useQuery({
     queryKey: ['mediaResources'],
     queryFn: () => base44.entities.MediaResource.list('-created_date', 200),
-    initialData: []
+    initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 60 * 1000
   });
 
   const createMutation = useMutation({

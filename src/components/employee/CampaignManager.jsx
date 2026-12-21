@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -61,11 +61,24 @@ export default function CampaignManager() {
 
   const queryClient = useQueryClient();
 
-  const { data: campaigns = [] } = useQuery({
+  const {
+    data: campaignPages,
+    hasNextPage: hasMoreCampaigns,
+    fetchNextPage: fetchMoreCampaigns,
+    isFetchingNextPage: isLoadingMoreCampaigns,
+  } = useInfiniteQuery({
     queryKey: ['campaigns'],
-    queryFn: () => base44.entities.Campaign.list('-created_date'),
-    initialData: [],
+    queryFn: ({ pageParam }) =>
+      base44.entities.Campaign.list({
+        sort: '-created_date',
+        limit: 50,
+        ...(pageParam ? { cursor: pageParam } : {}),
+      }),
+    initialPageParam: null,
+    getNextPageParam: (lastPage) => (lastPage?.has_more ? lastPage.next_cursor : undefined),
+    staleTime: 60 * 1000,
   });
+  const campaigns = campaignPages?.pages.flatMap((page) => page.items) ?? [];
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Campaign.create(data),
@@ -334,6 +347,16 @@ export default function CampaignManager() {
           );
         })}
       </div>
+      {hasMoreCampaigns && (
+        <Button
+          variant="outline"
+          onClick={() => fetchMoreCampaigns()}
+          disabled={isLoadingMoreCampaigns}
+          className="w-full"
+        >
+          {isLoadingMoreCampaigns ? 'Loading…' : 'Load more campaigns'}
+        </Button>
+      )}
     </div>
   );
 }

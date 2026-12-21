@@ -52,15 +52,39 @@ const AddonItem = ({ label }) =>
 export default function FreedomClassic() {
   const [sponsors, setSponsors] = useState([]);
   const [sponsorsLoading, setSponsorsLoading] = useState(true);
+  const [sponsorCursor, setSponsorCursor] = useState(null);
+  const [loadingMoreSponsors, setLoadingMoreSponsors] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    base44.entities.GolfSponsor.list('display_order').
-    then((data) => {if (!cancelled) setSponsors(data);}).
+    base44.entities.GolfSponsor.list({ sort: 'display_order', limit: 100 }).
+    then((page) => {
+      if (cancelled) return;
+      setSponsors(page.items || []);
+      setSponsorCursor(page.has_more ? page.next_cursor : null);
+    }).
     catch((err) => console.error('Failed to load sponsors:', err)).
     finally(() => {if (!cancelled) setSponsorsLoading(false);});
     return () => {cancelled = true;};
   }, []);
+
+  const loadMoreSponsors = async () => {
+    if (!sponsorCursor || loadingMoreSponsors) return;
+    setLoadingMoreSponsors(true);
+    try {
+      const page = await base44.entities.GolfSponsor.list({
+        sort: 'display_order',
+        limit: 100,
+        cursor: sponsorCursor,
+      });
+      setSponsors((prev) => [...prev, ...(page.items || [])]);
+      setSponsorCursor(page.has_more ? page.next_cursor : null);
+    } catch (err) {
+      console.error('Failed to load more sponsors:', err);
+    } finally {
+      setLoadingMoreSponsors(false);
+    }
+  };
 
   return (
     <div className="w-full bg-slate-100">
@@ -600,6 +624,19 @@ export default function FreedomClassic() {
             })}
             </div>
           }
+
+          {sponsorCursor && (
+            <div className="text-center mt-8">
+              <button
+                type="button"
+                onClick={loadMoreSponsors}
+                disabled={loadingMoreSponsors}
+                className="inline-flex items-center gap-2 bg-navy text-white font-semibold px-6 py-3 rounded-md hover:bg-navy/90 transition-colors disabled:opacity-60"
+              >
+                {loadingMoreSponsors ? 'Loading…' : 'Load more sponsors'}
+              </button>
+            </div>
+          )}
 
           <p className="text-center text-slate-600 text-sm mt-8 italic">
             More sponsors to be announced —{' '}

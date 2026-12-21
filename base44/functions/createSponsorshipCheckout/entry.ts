@@ -73,8 +73,9 @@ Deno.serve(async (req) => {
       mode: 'subscription' as const,
       line_items: [{ price: price.id, quantity: 1 }],
       customer_email: email || undefined,
-      billing_address_collection: 'required' as const,
-      phone_number_collection: { enabled: true },
+      // Real route for the Sponsor a Student page (createPageUrl override).
+      success_url: `${appUrl}/donate-sponsor-student?sponsorship=success`,
+      cancel_url: `${appUrl}/donate-sponsor-student?sponsorship=cancelled`,
       subscription_data: {
         metadata: {
           ...metadata,

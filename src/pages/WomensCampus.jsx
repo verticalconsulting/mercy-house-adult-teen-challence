@@ -89,17 +89,20 @@ export default function WomensCampus() {
   const [selectedMedia, setSelectedMedia] = useState(null);
 
   const { data: bedCounts } = useQuery({
-    queryKey: ['bedCounts'],
-    queryFn: () => base44.entities.BedCount.list(),
-    initialData: []
+    queryKey: ['bedCounts', 'womens'],
+    queryFn: () => base44.entities.BedCount.filter({ program_type: 'womens' }),
+    initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 5 * 60 * 1000
   });
 
   const { data: media = [], isLoading: mediaLoading } = useQuery({
     queryKey: ['womensCampusMedia'],
     queryFn: () => base44.entities.WomensCampusMedia.filter({ published: true }, '-event_date'),
+    staleTime: 10 * 60 * 1000
   });
 
-  const womensBedData = bedCounts.find((bc) => bc.program_type === 'womens');
+  const womensBedData = bedCounts[0];
 
   return (
     <div className="w-full">

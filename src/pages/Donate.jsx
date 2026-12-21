@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { Heart } from 'lucide-react';
 import CampaignProgress from '../components/CampaignProgress';
+import RoomsForMomsBanner from '../components/donate/RoomsForMomsBanner';
 import NonprofitLegitimacy from '../components/NonprofitLegitimacy';
 import VirtuousGiveForm from '../components/VirtuousGiveForm';
 
@@ -19,6 +20,9 @@ export default function Donate() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-900 py-12">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Year-End Campaign — 8 Rooms for Moms and Kids */}
+        <RoomsForMomsBanner />
+
         {/* Hero — Framing + Loss Aversion */}
         <div className="text-center mb-12">
           <Heart className="w-16 h-16 md:w-20 md:h-20 text-gold mx-auto mb-6" aria-hidden="true" />
@@ -39,7 +43,7 @@ export default function Donate() {
         }
 
         {/* Secure Giving Form — Virtuous */}
-        <div className="mb-8">
+        <div id="giving-form" className="mb-8 scroll-mt-32">
           <VirtuousGiveForm
             formId="23F5CEDC-71BC-4B10-AFEC-E756F656C3B5"
             orgId="5169"

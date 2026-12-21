@@ -9,13 +9,16 @@ import BedCountDisplay from '../components/BedCountDisplay';
 import DonateButton from '../components/DonateButton';
 
 export default function MensCampus() {
-  const { data: bedCounts } = useQuery({
-    queryKey: ['bedCounts'],
-    queryFn: () => base44.entities.BedCount.list(),
-    initialData: []
+  // One bed-count record per campus; the card shows the first match only.
+  const { data: bedCountsPage } = useQuery({
+    queryKey: ['bedCounts', 'mens'],
+    queryFn: () => base44.entities.BedCount.filter({ program_type: 'mens' }, { limit: 1 }),
+    initialData: { items: [] },
+    initialDataUpdatedAt: 0,
+    staleTime: 5 * 60 * 1000
   });
 
-  const mensBedData = bedCounts.find((bc) => bc.program_type === 'mens');
+  const mensBedData = bedCountsPage.items[0];
 
   return (
     <div className="w-full">

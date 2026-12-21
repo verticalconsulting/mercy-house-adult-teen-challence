@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -34,11 +34,25 @@ export default function TestimonialManager() {
 
   const queryClient = useQueryClient();
 
-  const { data: testimonials = [], isLoading } = useQuery({
-    queryKey: ['testimonials'],
-    queryFn: () => base44.entities.Testimonial.list('-created_date'),
-    initialData: []
+  // Distinct key from the public stories page, which caches a plain list.
+  const {
+    data: testimonialPages,
+    hasNextPage: hasMoreTestimonials,
+    fetchNextPage: fetchMoreTestimonials,
+    isFetchingNextPage: isLoadingMoreTestimonials,
+  } = useInfiniteQuery({
+    queryKey: ['testimonials', 'admin'],
+    queryFn: ({ pageParam }) =>
+      base44.entities.Testimonial.list({
+        sort: '-created_date',
+        limit: 50,
+        ...(pageParam ? { cursor: pageParam } : {}),
+      }),
+    initialPageParam: null,
+    getNextPageParam: (lastPage) => (lastPage?.has_more ? lastPage.next_cursor : undefined),
+    staleTime: 60 * 1000
   });
+  const testimonials = testimonialPages?.pages.flatMap((page) => page.items) ?? [];
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Testimonial.create(data),
@@ -394,6 +408,16 @@ export default function TestimonialManager() {
           </Card>
         ))}
       </div>
+      {hasMoreTestimonials && (
+        <Button
+          variant="outline"
+          onClick={() => fetchMoreTestimonials()}
+          disabled={isLoadingMoreTestimonials}
+          className="w-full"
+        >
+          {isLoadingMoreTestimonials ? 'Loading…' : 'Load more testimonials'}
+        </Button>
+      )}
     </div>
   );
 }

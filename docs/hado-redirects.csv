@@ -1,32 +1,33 @@
-source,destination,type
-/index.html,/,301
-/about,/what-we-do,301
-/about-us,/what-we-do,301
-/team,/meet-our-team,301
-/staff,/meet-our-team,301
-/programs,/programs-locations,301
-/locations,/programs-locations,301
-/mens-campus,/programs-locations/mens-campus,301
-/womens-campus,/programs-locations/womens-campus,301
-/womens-campus-gallery,/programs-locations/womens-campus/gallery,301
-/comprehensive-approach,/faith-based-program,301
-/DependancyHelp,/freedom-from-addiction-starts-here,301
-/dependancy-help,/freedom-from-addiction-starts-here,301
-/help-for-dependency-abuse,/freedom-from-addiction-starts-here,301
-/testimonials,/testimonies,301
-/recurring-donation,/donate,301
-/donate/monthly,/donate,301
-/sponsor-student,/donate-sponsor-student,301
-/vehicle-donation,/vehicle-donation-program,301
-/donate-a-car,/vehicle-donation-program,301
-/vehicle-donation-form,/vehicle-donation-program/form,301
-/freedom-classic,/golf-tournament,301
-/WorkforceDevelopment,/workforce-development,301
-/micro-businesses,/workforce-development,301
-/volunteer,/get-involved,301
-/internship,/get-involved/internship,301
-/media-resources,/media,301
-/intake-form,/get-help-now,301
-/apply,/get-help-now,301
-/terms-conditions,/terms-of-use,301
-/superthrift,/thrift-store,301
+source,destination,type,status_code,notes
+/index.html,/,redirect,301,Old server default document
+/about,/what-we-do,redirect,301,Pre-migration .org page
+/about-us,/what-we-do,redirect,301,Pre-migration .org page
+/team,/meet-our-team,redirect,301,Pre-migration .org page
+/staff,/meet-our-team,redirect,301,Pre-migration .org page
+/programs,/programs-locations,redirect,301,Pre-migration .org page
+/locations,/programs-locations,redirect,301,Pre-migration .org page
+/mens-campus,/programs-locations/mens-campus,redirect,301,Pre-migration .org page
+/womens-campus,/programs-locations/womens-campus,redirect,301,Pre-migration .org page
+/womens-campus-gallery,/programs-locations/womens-campus/gallery,redirect,301,Pre-migration .org page
+/comprehensive-approach,/faith-based-program,redirect,301,Pre-migration .org page
+/DependancyHelp,/freedom-from-addiction-starts-here,redirect,301,Old camel-case link still in print material
+/dependancy-help,/freedom-from-addiction-starts-here,redirect,301,Pre-migration .org page
+/help-for-dependency-abuse,/freedom-from-addiction-starts-here,redirect,301,Pre-migration .org page
+/testimonials,/testimonies,redirect,301,Pre-migration .org page
+/recurring-donation,/donate,redirect,301,Pre-migration .org page
+/donate/monthly,/donate,redirect,301,Retired recurring giving page
+/sponsor-student,/donate-sponsor-student,redirect,301,Pre-migration .org page
+/vehicle-donation,/vehicle-donation-program,redirect,301,Pre-migration .org page
+/donate-a-car,/vehicle-donation-program,redirect,301,Pre-migration .org page
+/vehicle-donation-form,/vehicle-donation-program/form,redirect,301,Pre-migration .org form
+/freedom-classic,/golf-tournament,redirect,301,Pre-migration .org event page
+/WorkforceDevelopment,/workforce-development,redirect,301,Old camel-case link
+/micro-businesses,/workforce-development,redirect,301,Pre-migration .org page
+/volunteer,/get-involved,redirect,301,Pre-migration .org page
+/internship,/get-involved/internship,redirect,301,Pre-migration .org page
+/media-resources,/media,redirect,301,Pre-migration .org page
+/intake-form,/get-help-now,redirect,301,Pre-migration .org page
+/apply,/get-help-now,redirect,301,Pre-migration .org page
+/terms-conditions,/terms-of-use,redirect,301,Pre-migration .org page
+/superthrift,https://mercyhouseatc.superthriftdeals.org,redirect,301,Shop lives on its own subdomain
+/thrift-store,https://mercyhouseatc.superthriftdeals.org,redirect,301,Was prerendering the shop page under our URL

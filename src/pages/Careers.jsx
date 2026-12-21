@@ -1,6 +1,6 @@
 import React from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Briefcase, MapPin, Mail, ExternalLink, Calendar, FileText, Users, Heart } from 'lucide-react';
 
 const jobTypeLabels = {
@@ -18,11 +18,32 @@ const jobTypeColors = {
 };
 
 export default function Careers() {
-  const { data: listings = [], isLoading } = useQuery({
+  const {
+    data: listingPages,
+    isLoading,
+    hasNextPage: hasMoreListings,
+    fetchNextPage: fetchMoreListings,
+    isFetchingNextPage: isLoadingMoreListings,
+  } = useInfiniteQuery({
     queryKey: ['careerListings'],
-    queryFn: () => base44.entities.CareerListing.list('-created_date'),
-    initialData: []
+    queryFn: ({ pageParam }) =>
+      base44.entities.CareerListing.list({
+        sort: '-created_date',
+        limit: 50,
+        ...(pageParam ? { cursor: pageParam } : {}),
+      }),
+    initialPageParam: null,
+    getNextPageParam: (lastPage) => (lastPage?.has_more ? lastPage.next_cursor : undefined),
+    staleTime: 5 * 60 * 1000
   });
+  const listings = listingPages?.pages.flatMap((page) => page.items) ?? [];
+
+  const { data: listingCount } = useQuery({
+    queryKey: ['careerListings', 'count'],
+    queryFn: () => base44.entities.CareerListing.count({}),
+    staleTime: 5 * 60 * 1000
+  });
+  const roleCount = listingCount ?? listings.length;
 
   return (
     <div className="w-full">
@@ -62,7 +83,7 @@ export default function Careers() {
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold text-navy dark:text-gold mb-2 text-center">Open Positions</h2>
           <p className="text-center text-slate-500 dark:text-slate-400 mb-10">
-            {isLoading ? 'Loading opportunities…' : listings.length === 0 ? 'There are no open positions at this time. Please check back soon.' : `${listings.length} ${listings.length === 1 ? 'role' : 'roles'} available`}
+            {isLoading ? 'Loading opportunities…' : listings.length === 0 ? 'There are no open positions at this time. Please check back soon.' : `${roleCount} ${roleCount === 1 ? 'role' : 'roles'} available`}
           </p>
 
           <div className="space-y-6">
@@ -118,6 +139,19 @@ export default function Careers() {
               </div>
             ))}
           </div>
+
+          {hasMoreListings && (
+            <div className="text-center mt-8">
+              <button
+                type="button"
+                onClick={() => fetchMoreListings()}
+                disabled={isLoadingMoreListings}
+                className="inline-flex items-center gap-2 bg-navy text-white font-semibold px-6 py-3 rounded-md hover:bg-navy/90 transition-colors disabled:opacity-60"
+              >
+                {isLoadingMoreListings ? 'Loading…' : 'Load more roles'}
+              </button>
+            </div>
+          )}
         </div>
       </section>
 

@@ -52,6 +52,17 @@ Deno.serve(async (req) => {
         for (const key of ALLOWED_FIELDS) {
             if (key in formData) sanitized[key] = formData[key];
         }
+        // `age` is optional on the form but the Application record stores a number.
+        // A blank input arrives as '' and would reject the whole write, so drop it
+        // when empty and coerce a numeric string to a number.
+        if ('age' in sanitized) {
+            const ageNum = typeof sanitized.age === 'number' ? sanitized.age : Number(sanitized.age);
+            if (sanitized.age === '' || sanitized.age === null || sanitized.age === undefined || Number.isNaN(ageNum)) {
+                delete sanitized.age;
+            } else {
+                sanitized.age = ageNum;
+            }
+        }
         // Administrative fields are always controlled by staff — never by submitter.
         sanitized.status = 'pending';
 
@@ -83,7 +94,7 @@ Deno.serve(async (req) => {
 </table>
 <p>Please review in the <strong>Employee Portal</strong>.</p>
 `;
-            const raw = buildMimeMessage('intake@mercyhouse.com', subject, bodyHtml);
+            const raw = buildMimeMessage('intake@mercyhouseatc.com', subject, bodyHtml);
             await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', {
                 method: 'POST',
                 headers: {

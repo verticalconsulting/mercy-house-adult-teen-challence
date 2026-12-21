@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { MobileSelect } from '@/components/ui/mobile-select';
 import { Calendar, ExternalLink, Clock, MapPin } from 'lucide-react';
-import { format, isAfter, isBefore, startOfDay } from 'date-fns';
+import { format, startOfDay } from 'date-fns';
 import { SelectItem } from '@/components/ui/select';
 import PullToRefresh from '../components/PullToRefresh';
 import PageHero from '../components/site/PageHero';
@@ -19,9 +19,19 @@ export default function Events() {
   const navigate = useNavigate();
 
   const { data: events, isLoading } = useQuery({
-    queryKey: ['events'],
-    queryFn: () => base44.entities.Event.filter({ published: true }, 'event_date'),
-    initialData: []
+    queryKey: ['events', categoryFilter, dateFilter],
+    queryFn: () => {
+      const query = { published: true };
+      if (categoryFilter !== 'all') query.category = categoryFilter;
+      if (dateFilter === 'upcoming' || dateFilter === 'past') {
+        const today = format(startOfDay(new Date()), 'yyyy-MM-dd');
+        query.event_date = dateFilter === 'upcoming' ? { $gte: today } : { $lt: today };
+      }
+      return base44.entities.Event.filter(query, 'event_date');
+    },
+    initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 2 * 60 * 1000
   });
 
   const handleRefresh = async () => {
@@ -37,21 +47,8 @@ export default function Events() {
     other: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200'
   };
 
-  const filteredEvents = events.filter(event => {
-    const eventDate = new Date(event.event_date);
-    const today = startOfDay(new Date());
-
-    const categoryMatch = categoryFilter === 'all' || event.category === categoryFilter;
-
-    let dateMatch = true;
-    if (dateFilter === 'upcoming') {
-      dateMatch = isAfter(eventDate, today) || format(eventDate, 'yyyy-MM-dd') === format(today, 'yyyy-MM-dd');
-    } else if (dateFilter === 'past') {
-      dateMatch = isBefore(eventDate, today);
-    }
-
-    return categoryMatch && dateMatch;
-  });
+  // Category and date filtering happen in the read.
+  const filteredEvents = events;
 
   const categoryLabels = {
     workshop: 'Workshop', outreach: 'Outreach', community_event: 'Community Event',

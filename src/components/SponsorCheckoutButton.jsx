@@ -39,6 +39,21 @@ export default function SponsorCheckoutButton({
 
   const handleSponsor = async () => {
     setError(null);
+
+    // Stripe Checkout cannot render inside the builder's preview iframe, so
+    // when framed we open a tab synchronously from the click (before any
+    // await, to keep the user gesture) and send that tab to Stripe instead.
+    const isFramed = window.self !== window.top;
+    let checkoutTab = null;
+    if (isFramed) {
+      checkoutTab = window.open('', '_blank');
+      if (!checkoutTab) {
+        setError('Allow popups to continue to checkout.');
+        return;
+      }
+      checkoutTab.opener = null;
+    }
+
     setLoading(true);
     try {
       const res = await base44.functions.invoke('createSponsorshipCheckout', {
@@ -46,19 +61,18 @@ export default function SponsorCheckoutButton({
         residentId: residentId || '',
         embedded: true,
       });
-      if (res.data?.client_secret && res.data?.publishable_key) {
-        setCheckout({
-          clientSecret: res.data.client_secret,
-          publishableKey: res.data.publishable_key,
-        });
-        setLoading(false);
-      } else if (res.data?.url) {
-        window.location.href = res.data.url;
+      const url = res.data?.url;
+      if (!url) {
+        throw new Error('No checkout URL returned');
+      }
+      if (checkoutTab) {
+        checkoutTab.location.replace(url);
       } else {
-        throw new Error('No checkout returned');
+        window.location.assign(url);
       }
     } catch (e) {
       console.error('Sponsorship checkout error:', e);
+      checkoutTab?.close();
       setError(e?.message || 'Unable to start checkout. Please try again.');
       setLoading(false);
     }

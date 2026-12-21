@@ -31,6 +31,8 @@ export default function AnalyticsSummary() {
     queryKey: ['analyticsSnapshots'],
     queryFn: () => base44.entities.AnalyticsSnapshot.filter({}, { sort: '-created_date', limit: 1 }),
     initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 10 * 60 * 1000,
   });
 
   const latest = snapshots?.items?.[0] || snapshots?.[0] || null;

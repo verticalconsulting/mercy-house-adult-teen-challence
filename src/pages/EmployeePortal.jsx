@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -26,12 +26,14 @@ import GolfSponsorManager from '../components/employee/GolfSponsorManager';
 import DonationFunnel from './DonationFunnel';
 import WomensCampusMediaManager from '../components/employee/WomensCampusMediaManager';
 import HomeImageManager from '../components/employee/HomeImageManager';
+import TeamPhotoManager from '../components/employee/TeamPhotoManager';
 import SearchPerformance from './SearchPerformance';
 import SearchConsoleSummary from '../components/employee/SearchConsoleSummary';
 import AnalyticsSummary from '../components/employee/AnalyticsSummary';
 import PortalLogin from '../components/employee/PortalLogin';
 import UserManagement from '../components/employee/UserManagement';
 import MaintenanceBannerToggle from '../components/employee/MaintenanceBannerToggle';
+import BedCountVisibilityToggle from '../components/employee/BedCountVisibilityToggle';
 
 export default function EmployeePortal() {
   const [user, setUser] = useState(null);
@@ -108,16 +110,31 @@ export default function EmployeePortal() {
     setTimeout(() => setIsRefreshing(false), 500);
   };
 
-  const { data: applications } = useQuery({
+  const {
+    data: applicationPages,
+    hasNextPage: hasMoreApplications,
+    fetchNextPage: fetchMoreApplications,
+    isFetchingNextPage: isLoadingMoreApplications,
+  } = useInfiniteQuery({
     queryKey: ['applications'],
-    queryFn: () => base44.entities.Application.list('-created_date'),
-    initialData: []
+    queryFn: ({ pageParam }) =>
+      base44.entities.Application.list({
+        sort: '-created_date',
+        limit: 50,
+        ...(pageParam ? { cursor: pageParam } : {}),
+      }),
+    initialPageParam: null,
+    getNextPageParam: (lastPage) => (lastPage?.has_more ? lastPage.next_cursor : undefined),
+    staleTime: 60 * 1000
   });
+  const applications = applicationPages?.pages.flatMap((page) => page.items) ?? [];
 
   const { data: bedCounts } = useQuery({
     queryKey: ['bedCounts'],
     queryFn: () => base44.entities.BedCount.list(),
-    initialData: []
+    initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 60 * 1000
   });
 
   const mensBedData = bedCounts.find(bc => bc.program_type === 'mens') || { program_type: 'mens', total_beds: 0, occupied_beds: 0, waitlist_count: 0 };
@@ -168,9 +185,15 @@ export default function EmployeePortal() {
     onMutate: async ({ id, data }) => {
       await queryClient.cancelQueries({ queryKey: ['applications'] });
       const previousApplications = queryClient.getQueryData(['applications']);
-      
-      queryClient.setQueryData(['applications'], (old) => 
-        old?.map((app) => app.id === id ? { ...app, ...data } : app)
+
+      queryClient.setQueryData(['applications'], (old) =>
+        old ? {
+          ...old,
+          pages: old.pages.map((page) => ({
+            ...page,
+            items: page.items.map((app) => app.id === id ? { ...app, ...data } : app),
+          })),
+        } : old
       );
       
       return { previousApplications };
@@ -363,8 +386,14 @@ export default function EmployeePortal() {
             <TabsTrigger value="tools" className="text-sm flex-shrink-0">
               Tools
             </TabsTrigger>
+            <TabsTrigger value="seo" className="text-sm flex-shrink-0">
+              SEO
+            </TabsTrigger>
             <TabsTrigger value="homeimages" className="text-sm flex-shrink-0">
               Home Images
+            </TabsTrigger>
+            <TabsTrigger value="teamphotos" className="text-sm flex-shrink-0">
+              Team Photos
             </TabsTrigger>
             <TabsTrigger value="womensgallery" className="text-sm flex-shrink-0">
               Women's Gallery
@@ -378,12 +407,6 @@ export default function EmployeePortal() {
           </TabsList>
 
           <TabsContent value="applications" className="mt-6">
-            <div className="mb-6">
-              <SearchConsoleSummary />
-            </div>
-            <div className="mb-6">
-              <AnalyticsSummary />
-            </div>
             <div className="grid lg:grid-cols-2 gap-6">
               <div>
                 <h2 className="text-2xl font-bold text-navy dark:text-gold mb-4">Applications</h2>
@@ -408,6 +431,17 @@ export default function EmployeePortal() {
                     </Card>
                   ))}
                 </div>
+
+                {hasMoreApplications && (
+                  <Button
+                    variant="outline"
+                    onClick={() => fetchMoreApplications()}
+                    disabled={isLoadingMoreApplications}
+                    className="w-full mt-3"
+                  >
+                    {isLoadingMoreApplications ? 'Loading…' : 'Load more applications'}
+                  </Button>
+                )}
               </div>
 
               <div>
@@ -465,7 +499,8 @@ export default function EmployeePortal() {
           </TabsContent>
 
           <TabsContent value="beds" className="mt-6">
-            <div className="grid md:grid-cols-2 gap-8">
+            <BedCountVisibilityToggle />
+            <div className="grid md:grid-cols-2 gap-8 mt-6">
               <Card>
                 <CardHeader className="bg-navy dark:bg-slate-950 text-white">
                   <CardTitle className="flex items-center gap-3">
@@ -573,7 +608,6 @@ export default function EmployeePortal() {
               <TabsList className="mb-4">
                 <TabsTrigger value="integrations">Integrations</TabsTrigger>
                 <TabsTrigger value="funnel">Donation Funnel</TabsTrigger>
-                <TabsTrigger value="search">Search Performance</TabsTrigger>
               </TabsList>
               <TabsContent value="integrations">
                 <IntegrationsManager />
@@ -581,8 +615,24 @@ export default function EmployeePortal() {
               <TabsContent value="funnel">
                 <DonationFunnel />
               </TabsContent>
+            </Tabs>
+          </TabsContent>
+
+          <TabsContent value="seo" className="mt-6">
+            <Tabs defaultValue="search">
+              <TabsList className="mb-4">
+                <TabsTrigger value="search">Search Performance</TabsTrigger>
+                <TabsTrigger value="console">Search Console</TabsTrigger>
+                <TabsTrigger value="analytics">Analytics</TabsTrigger>
+              </TabsList>
               <TabsContent value="search">
                 <SearchPerformance />
+              </TabsContent>
+              <TabsContent value="console">
+                <SearchConsoleSummary />
+              </TabsContent>
+              <TabsContent value="analytics">
+                <AnalyticsSummary />
               </TabsContent>
             </Tabs>
           </TabsContent>
@@ -593,6 +643,10 @@ export default function EmployeePortal() {
 
           <TabsContent value="womensgallery" className="mt-6">
             <WomensCampusMediaManager />
+          </TabsContent>
+
+          <TabsContent value="teamphotos" className="mt-6">
+            <TeamPhotoManager />
           </TabsContent>
 
           <TabsContent value="settings" className="mt-6">

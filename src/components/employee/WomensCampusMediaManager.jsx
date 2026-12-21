@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -28,10 +28,26 @@ export default function WomensCampusMediaManager() {
   const [uploading, setUploading] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
 
-  const { data: media = [], isLoading } = useQuery({
-    queryKey: ['womensCampusMedia'],
-    queryFn: () => base44.entities.WomensCampusMedia.list('-event_date'),
+  // Distinct key from the public gallery pages, which cache a plain list.
+  const {
+    data: mediaPages,
+    isLoading,
+    hasNextPage: hasMoreMedia,
+    fetchNextPage: fetchMoreMedia,
+    isFetchingNextPage: isLoadingMoreMedia,
+  } = useInfiniteQuery({
+    queryKey: ['womensCampusMedia', 'admin'],
+    queryFn: ({ pageParam }) =>
+      base44.entities.WomensCampusMedia.list({
+        sort: '-event_date',
+        limit: 50,
+        ...(pageParam ? { cursor: pageParam } : {}),
+      }),
+    initialPageParam: null,
+    getNextPageParam: (lastPage) => (lastPage?.has_more ? lastPage.next_cursor : undefined),
+    staleTime: 60 * 1000,
   });
+  const media = mediaPages?.pages.flatMap((page) => page.items) ?? [];
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.WomensCampusMedia.create(data),
@@ -236,6 +252,17 @@ export default function WomensCampusMediaManager() {
             </Card>
           ))}
         </div>
+      )}
+
+      {hasMoreMedia && (
+        <Button
+          variant="outline"
+          onClick={() => fetchMoreMedia()}
+          disabled={isLoadingMoreMedia}
+          className="w-full mt-4"
+        >
+          {isLoadingMoreMedia ? 'Loading…' : 'Load more media'}
+        </Button>
       )}
 
       {/* Add / Edit Dialog */}

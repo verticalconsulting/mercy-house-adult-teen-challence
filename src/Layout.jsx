@@ -73,23 +73,33 @@ export default function Layout({ children, currentPageName }) {
     { name: 'FAQs', directPath: createPageUrl('FAQ') }]
   },
   {
+    name: 'Get Help',
+    path: 'get-help-now',
+    directPath: createPageUrl('IntakeForm'),
+    submenu: [
+      { name: 'Refer Someone to Mercy House', directPath: '/refer' },
+      { name: 'Apply for Program', directPath: '/get-help-now' },
+      { name: 'Help for Dependency & Abuse', directPath: '/freedom-from-addiction-starts-here' }]
+  },
+  {
     name: 'Ways to Help',
-    path: 'Donate',
+    path: 'donate',
     directPath: createPageUrl('Donate'),
     submenu: [
     { name: 'Volunteer', path: 'Volunteer' },
-    { name: 'Sponsor a Student', path: 'SponsorStudent' },
-    { name: 'Intake Application Fee', directPath: createPageUrl('Donate') }]
+    { name: 'Sponsor a Student', path: 'SponsorStudent' }]
   },
   {
     name: 'Locations',
-    path: 'Contact',
+    path: 'contact',
     directPath: createPageUrl('Contact'),
     submenu: [
-    { name: "Men's Campus", path: 'MensCampus' },
-    { name: "Women's Campus", path: 'WomensCampus' },
+    { name: "Men's Campus", path: 'programs-locations/mens-campus' },
+    { name: "Women's Campus", path: 'programs-locations/womens-campus' },
     { name: "Women's Center Calendar", directPath: createPageUrl('WomensCenterCalendar') }]
-  }];
+  },
+  { name: 'Contact', path: 'contact', directPath: createPageUrl('Contact') },
+  { name: 'FAQ', path: 'FAQ', directPath: createPageUrl('FAQ') }];
 
 
   return (
@@ -465,9 +475,9 @@ export default function Layout({ children, currentPageName }) {
               <Link to={createPageUrl('About')} className="hover:text-gold transition-colors">About Us</Link>
               <Link to="/connect" className="hover:text-gold transition-colors">Connect AI Assistant</Link>
               <Link to={createPageUrl('Programs')} className="hover:text-gold transition-colors">Programs</Link>
-              <a href="https://drive.google.com/file/d/1LoiXMaJOJ-9DVF_gMp2GBWIUMVtzd7ce/view?usp=drive_link" target="_blank" rel="noopener noreferrer" className="hover:text-gold transition-colors">2025 Annual Report</a>
-              <a href="https://drive.google.com/file/d/1nXKBoDu9NBTjiLXgmkfHXEZwMIurUxRb/view?usp=drive_link" target="_blank" rel="noopener noreferrer" className="hover:text-gold transition-colors">2024 Annual Report</a>
-              <a href="https://drive.google.com/file/d/1xiwC1w57YfrQ_pvEkeyAoBK5faa_IvYZ/view?usp=drive_link" target="_blank" rel="noopener noreferrer" className="hover:text-gold transition-colors">2023 Annual Report</a>
+              <a href="https://files.mercyhouseatc.com/financials/MH_Annual_Report_2025_.pdf" target="_blank" rel="noopener noreferrer" className="hover:text-gold transition-colors">2025 Annual Report</a>
+              <a href="https://files.mercyhouseatc.com/financials/MH_Annual_Report_2024_.pdf" target="_blank" rel="noopener noreferrer" className="hover:text-gold transition-colors">2024 Annual Report</a>
+              <a href="https://files.mercyhouseatc.com/financials/MH_Annual-Report_v2023.pdf" target="_blank" rel="noopener noreferrer" className="hover:text-gold transition-colors">2023 Annual Report</a>
             </nav>
           </div>
         </div>

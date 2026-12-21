@@ -15,7 +15,9 @@ export default function NewsAndUpdates() {
   const { data: posts, isLoading } = useQuery({
     queryKey: ['newsPosts'],
     queryFn: () => base44.entities.BlogPost.filter({ published: true }, '-publish_date', 50),
-    initialData: []
+    initialData: [],
+    initialDataUpdatedAt: 0,
+    staleTime: 10 * 60 * 1000
   });
 
   const handleRefresh = async () => {

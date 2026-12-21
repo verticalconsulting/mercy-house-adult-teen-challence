@@ -72,7 +72,7 @@ export default function SponsorCheckoutButton({
   // Payment finished inside the modal (no redirect needed): land on the
   // success banner. A hard navigation also lets analytics see the conversion.
   const handleComplete = useCallback(() => {
-    window.location.assign('/SponsorStudent?sponsorship=success');
+    window.location.assign('/donate-sponsor-student?sponsorship=success');
   }, []);
 
   return (

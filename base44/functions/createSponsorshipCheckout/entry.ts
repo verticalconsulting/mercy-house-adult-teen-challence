@@ -98,7 +98,7 @@ Deno.serve(async (req) => {
         payment_method_configuration: paymentMethodConfiguration,
         ui_mode: 'embedded',
         redirect_on_completion: 'if_required',
-        return_url: `${appUrl}/SponsorStudent?sponsorship=success&session_id={CHECKOUT_SESSION_ID}`,
+        return_url: `${appUrl}/donate-sponsor-student?sponsorship=success&session_id={CHECKOUT_SESSION_ID}`,
       });
       return Response.json({ client_secret: session.client_secret, publishable_key: publishableKey });
     }
@@ -106,8 +106,8 @@ Deno.serve(async (req) => {
     const session = await stripe.checkout.sessions.create({
       ...common,
       payment_method_types: ['card'],
-      success_url: `${appUrl}/SponsorStudent?sponsorship=success`,
-      cancel_url: `${appUrl}/SponsorStudent?sponsorship=cancelled`,
+      success_url: `${appUrl}/donate-sponsor-student?sponsorship=success`,
+      cancel_url: `${appUrl}/donate-sponsor-student?sponsorship=cancelled`,
     });
 
     return Response.json({ url: session.url });

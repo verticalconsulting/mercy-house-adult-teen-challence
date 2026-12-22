@@ -131,7 +131,11 @@ export default function EmployeePortal() {
 
   const { data: bedCounts } = useQuery({
     queryKey: ['bedCounts'],
-    queryFn: () => base44.entities.BedCount.list(),
+    // One row per campus, so a single small page covers every record.
+    queryFn: async () => {
+      const page = await base44.entities.BedCount.list({ limit: 50 });
+      return page.items;
+    },
     initialData: [],
     initialDataUpdatedAt: 0,
     staleTime: 60 * 1000

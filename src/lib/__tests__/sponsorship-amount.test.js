@@ -5,7 +5,10 @@ import {
   DEFAULT_SPONSORSHIP_DOLLARS,
   SPONSORSHIP_PRESET_DOLLARS,
   parseSponsorshipAmount,
-} from '../../../base44/shared/sponsorshipAmount.js';
+} from '../sponsorshipAmount.js';
+// The backend keeps its own copy of these rules, because browser code cannot
+// import files from base44/. Every case here must hold for both.
+import * as backend from '../../../base44/shared/sponsorshipAmount.js';
 
 describe('sponsorship amount constants', () => {
   it('pins the agreed limits and default', () => {
@@ -92,5 +95,23 @@ describe('parseSponsorshipAmount', () => {
   it('gives a whole-dollar message for fractional amounts', () => {
     expect(parseSponsorshipAmount('40.50').error).toMatch(/whole/i);
     expect(parseSponsorshipAmount(40.5).error).toMatch(/whole/i);
+  });
+});
+
+describe('browser copy stays in sync with the backend rules', () => {
+  it('exposes the same constants', () => {
+    expect(backend.MIN_SPONSORSHIP_DOLLARS).toBe(MIN_SPONSORSHIP_DOLLARS);
+    expect(backend.MAX_SPONSORSHIP_DOLLARS).toBe(MAX_SPONSORSHIP_DOLLARS);
+    expect(backend.DEFAULT_SPONSORSHIP_DOLLARS).toBe(DEFAULT_SPONSORSHIP_DOLLARS);
+    expect(backend.SPONSORSHIP_PRESET_DOLLARS).toEqual(SPONSORSHIP_PRESET_DOLLARS);
+  });
+
+  it('parses the same inputs the same way', () => {
+    const inputs = [5, 40, 5000, 4, 5001, 40.5, '$1,000', '40.00', 'abc', '', null, undefined, true, NaN];
+    for (const input of inputs) {
+      expect(backend.parseSponsorshipAmount(input), String(input)).toEqual(
+        parseSponsorshipAmount(input)
+      );
+    }
   });
 });

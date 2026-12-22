@@ -10,7 +10,7 @@ import {
   MIN_SPONSORSHIP_DOLLARS,
   MAX_SPONSORSHIP_DOLLARS,
   parseSponsorshipAmount,
-} from '../../base44/shared/sponsorshipAmount.js';
+} from '@/lib/sponsorshipAmount';
 
 /*
  * Starts a monthly student sponsorship subscription.

@@ -1,35 +1,38 @@
 import Stripe from 'npm:stripe@17.5.0';
 import { getSafeAppUrl } from '../../shared/security.ts';
+import {
+  DEFAULT_SPONSORSHIP_DOLLARS,
+  parseSponsorshipAmount,
+} from '../../shared/sponsorshipAmount.js';
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY'));
 
 const SPONSORSHIP_PRODUCT_NAME = 'Mercy House Student Sponsorship';
-const SPONSORSHIP_AMOUNT_CENTS = 4000; // $40.00 / month
+const DEFAULT_AMOUNT_CENTS = DEFAULT_SPONSORSHIP_DOLLARS * 100; // $40.00 / month
 // Virtuous project 32 — "Student Sponsorship" (code is the exact string in Virtuous).
 const VIRTUOUS_PROJECT_CODE = 'Student Sponsorship';
 
-/*
- * Returns the recurring Stripe Price for the student sponsorship plan,
- * creating the Product + Price once and reusing them on every checkout.
- * This is the durable "plan" — a single Price object in Stripe shared by
- * all sponsorships, rather than an inline price created per checkout.
- */
-async function getOrCreateSponsorshipPrice() {
-  let product: Stripe.Product | undefined;
-
+/* Returns the Stripe Product for student sponsorships, creating it once. */
+async function getOrCreateSponsorshipProduct(): Promise<Stripe.Product> {
   const found = await stripe.products.search({
     query: `name:'${SPONSORSHIP_PRODUCT_NAME}'`,
     limit: 1,
   });
-  product = found.data[0];
+  if (found.data[0]) return found.data[0];
 
-  if (!product) {
-    product = await stripe.products.create({
-      name: SPONSORSHIP_PRODUCT_NAME,
-      description: 'Monthly student sponsorship — Mercy House Adult & Teen Challenge',
-    });
-  }
+  return stripe.products.create({
+    name: SPONSORSHIP_PRODUCT_NAME,
+    description: 'Monthly student sponsorship — Mercy House Adult & Teen Challenge',
+  });
+}
 
+/*
+ * Returns the recurring Stripe Price for the default $40 sponsorship plan,
+ * creating it once and reusing it on every default-amount checkout. This is
+ * the durable "plan" — a single Price object in Stripe. Custom amounts use an
+ * inline price on the same product instead (see the handler).
+ */
+async function getOrCreateDefaultSponsorshipPrice(product: Stripe.Product) {
   const prices = await stripe.prices.list({
     product: product.id,
     active: true,
@@ -37,12 +40,12 @@ async function getOrCreateSponsorshipPrice() {
     limit: 100,
   });
   const existing = prices.data.find(
-    (p) => p.recurring?.interval === 'month' && p.unit_amount === SPONSORSHIP_AMOUNT_CENTS
+    (p) => p.recurring?.interval === 'month' && p.unit_amount === DEFAULT_AMOUNT_CENTS
   );
   if (existing) return existing;
 
   return stripe.prices.create({
-    unit_amount: SPONSORSHIP_AMOUNT_CENTS,
+    unit_amount: DEFAULT_AMOUNT_CENTS,
     currency: 'usd',
     recurring: { interval: 'month' },
     product: product.id,
@@ -52,10 +55,30 @@ async function getOrCreateSponsorshipPrice() {
 
 Deno.serve(async (req) => {
   try {
-    const { email, residentId, residentName, embedded } = await req.json();
+    const { email, residentId, residentName, embedded, amount } = await req.json();
+
+    // Whole dollars per month. Missing means the $40 default (older clients).
+    // Validated here, before any Stripe call: the browser is never trusted for price.
+    const parsedAmount = parseSponsorshipAmount(amount ?? DEFAULT_SPONSORSHIP_DOLLARS);
+    if (!parsedAmount.ok) {
+      return Response.json({ error: parsedAmount.error }, { status: 400 });
+    }
+
     const appUrl = getSafeAppUrl(req);
 
-    const price = await getOrCreateSponsorshipPrice();
+    const product = await getOrCreateSponsorshipProduct();
+    const lineItem =
+      parsedAmount.cents === DEFAULT_AMOUNT_CENTS
+        ? { price: (await getOrCreateDefaultSponsorshipPrice(product)).id, quantity: 1 }
+        : {
+            price_data: {
+              currency: 'usd',
+              product: product.id,
+              unit_amount: parsedAmount.cents,
+              recurring: { interval: 'month' as const },
+            },
+            quantity: 1,
+          };
 
     // Publishable keys are public by design (they ship to the browser). The
     // embedded form needs it; if it isn't configured we fall back to the
@@ -71,7 +94,7 @@ Deno.serve(async (req) => {
 
     const common = {
       mode: 'subscription' as const,
-      line_items: [{ price: price.id, quantity: 1 }],
+      line_items: [lineItem],
       customer_email: email || undefined,
       billing_address_collection: 'required' as const,
       phone_number_collection: { enabled: true },

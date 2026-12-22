@@ -1,4 +1,5 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
+import { sanitizeAnswerText } from '../../shared/security.ts';
 
 export default async function (req: Request): Promise<Response> {
   const html = (title: string, message: string, status = 200) =>
@@ -31,23 +32,38 @@ export default async function (req: Request): Promise<Response> {
       return html('Already approved', 'This question has already been approved and published.');
     }
 
-    // Publish the answer to the FAQ knowledge store.
+    // Publish the answer to the FAQ knowledge store as plain text: links and
+    // markup are stripped so a model-written answer cannot carry a phishing link
+    // onto the public FAQ page (OWASP LLM01 — prompt injection).
+    const answer = sanitizeAnswerText(record.proposed_answer || '');
+
     await base44.asServiceRole.entities.UnansweredQuestion.update(questionId, {
       status: 'published',
-      final_answer: record.proposed_answer,
+      final_answer: answer,
       reviewed_by: 'staff_approval_link',
     });
 
-    // Follow up with the visitor if they left an email.
-    if (record.user_email) {
+    // Follow up only with a registered app user, resolved here from the
+    // signed-in user id the research step recorded. The address stored on the
+    // record is never used as a recipient, so holding this public approval link
+    // cannot send mail to an arbitrary address (CWE-640 open relay).
+    let recipientEmail = '';
+    if (record.app_user_id) {
+      const appUser = await base44.asServiceRole.entities.User
+        .get(record.app_user_id)
+        .catch(() => null);
+      recipientEmail = appUser?.email || '';
+    }
+
+    if (recipientEmail) {
       try {
         await base44.asServiceRole.integrations.Core.SendEmail({
-          to: record.user_email,
+          to: recipientEmail,
           template_name: 'UnansweredQuestionAnswer',
           subject: 'An answer to your Mercy House question',
           variables: {
-            question: record.question,
-            answer: record.proposed_answer || '',
+            question: sanitizeAnswerText(record.question, 500),
+            answer,
           },
           category: 'transactional',
         });
@@ -56,7 +72,12 @@ export default async function (req: Request): Promise<Response> {
       }
     }
 
-    return html('Answer approved', "Thank you. The answer is now published on the FAQ page, and the visitor has been followed up with if they left an email.");
+    return html(
+      'Answer approved',
+      recipientEmail
+        ? 'Thank you. The answer is now published on the FAQ page, and the visitor has been emailed a copy.'
+        : 'Thank you. The answer is now published on the FAQ page. No follow-up email was sent because the question did not come from a signed-in account.'
+    );
   } catch (error) {
     console.error('approveUnansweredQuestion error:', error.message);
     return html('Error', 'Something went wrong while processing your approval.', 500);

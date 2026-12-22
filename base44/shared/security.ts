@@ -61,3 +61,21 @@ export function getSafeAppUrl(req) {
   }
   return PRODUCTION_URL;
 }
+
+/**
+ * Constrain model-written text (a researched FAQ answer, an echoed question)
+ * to plain prose before it is published or emailed. Removes HTML tags, markdown
+ * links (keeping the visible label), and bare URLs so attacker-influenced model
+ * output cannot carry a phishing link into the public FAQ page or an email sent
+ * from the ministry's identity (OWASP LLM01 — prompt injection).
+ */
+export function sanitizeAnswerText(value, maxLength = 2000) {
+  return String(value ?? '')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/\b(?:https?:\/\/|www\.)[^\s<>"')]+/gi, '')
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/\s+([.,;:!?])/g, '$1')
+    .trim()
+    .slice(0, maxLength);
+}

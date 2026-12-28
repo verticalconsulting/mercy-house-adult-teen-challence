@@ -3,7 +3,7 @@
  *
  *   source,destination,type,status_code,notes
  *
- * Rows come from LEGACY_REDIRECTS in src/lib/canonical-map.js, so the canonical
+ * Rows come from LEGACY_REDIRECTS and TEMPORARY_REDIRECTS, so the canonical
  * map stays the single source of truth — do not hand-edit the CSV. The two shop
  * rows are appended by hand because they leave this domain and so have no
  * canonical route to derive from.
@@ -13,7 +13,7 @@
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
-import { LEGACY_REDIRECTS } from '../src/lib/canonical-map.js';
+import { LEGACY_REDIRECTS, TEMPORARY_REDIRECTS } from '../src/lib/canonical-map.js';
 
 /** Explanations shown in the Hado dashboard. Anything unlisted gets the default. */
 const NOTES = {
@@ -24,7 +24,7 @@ const NOTES = {
   '/vehicle-donation-form': 'Pre-migration .org form',
   '/freedom-classic': 'Pre-migration .org event page',
 };
-const DEFAULT_NOTE = 'Legacy URL from the .org migration';
+const DEFAULT_NOTE = 'Pre-migration .org page';
 
 /** Redirects that leave mercyhouseatc.com entirely. */
 const EXTERNAL = [
@@ -46,8 +46,15 @@ const internal = Object.entries(LEGACY_REDIRECTS).map(([source, destination]) =>
   notes: NOTES[source] || DEFAULT_NOTE,
 }));
 
-const rows = [...internal, ...EXTERNAL].map(
-  ({ source, destination, notes }) => `${source},${destination},redirect,301,${notes}`
+const temporary = Object.entries(TEMPORARY_REDIRECTS).map(([source, destination]) => ({
+  source,
+  destination,
+  status: 302,
+  notes: 'Program overview offline pending approved copy',
+}));
+
+const rows = [...internal, ...temporary, ...EXTERNAL].map(
+  ({ source, destination, status = 301, notes }) => `${source},${destination},redirect,${status},${notes}`
 );
 
 const csv = ['source,destination,type,status_code,notes', ...rows].join('\n') + '\n';

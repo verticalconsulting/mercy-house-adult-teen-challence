@@ -21,7 +21,8 @@ const PATH_OVERRIDES: Record<string, string> = {
     MensCampus: '/programs-locations/mens-campus',
     WomensCampus: '/programs-locations/womens-campus',
     WomensCampusGallery: '/programs-locations/womens-campus/gallery',
-    ComprehensiveApproach: '/faith-based-program',
+    // Keep any older component-name links pointed at the current program overview.
+    ComprehensiveApproach: '/programs-locations',
     Testimonials: '/testimonies',
     SponsorStudent: '/donate-sponsor-student',
     VehicleDonation: '/vehicle-donation-program',

@@ -58,10 +58,10 @@ export default function Layout({ children, currentPageName }) {
   },
   {
     name: 'Our Approach',
-    path: 'ComprehensiveApproach',
-    directPath: createPageUrl('ComprehensiveApproach'),
+    path: 'Programs',
+    directPath: createPageUrl('Programs'),
     submenu: [
-    { name: 'Our Comprehensive Approach', directPath: createPageUrl('ComprehensiveApproach') },
+    { name: 'Programs & Locations', directPath: createPageUrl('Programs') },
     { name: 'Workforce Development', directPath: createPageUrl('MicroBusinesses'), submenu: [
       { name: 'SuperThrift', href: 'https://superthriftdeals.org', external: true },
       { name: 'Vehicle Donation Program', directPath: '/vehicle-donation-program' },

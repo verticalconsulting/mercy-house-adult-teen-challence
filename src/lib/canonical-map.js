@@ -23,7 +23,6 @@ export const CANONICAL_ROUTES = [
   { path: '/programs-locations/mens-campus', legacy: ['/mens-campus'] },
   { path: '/programs-locations/womens-campus', legacy: ['/womens-campus'] },
   { path: '/programs-locations/womens-campus/gallery', legacy: ['/womens-campus-gallery'] },
-  { path: '/faith-based-program', legacy: ['/comprehensive-approach'] },
   {
     path: '/freedom-from-addiction-starts-here',
     legacy: ['/DependancyHelp', '/dependancy-help', '/help-for-dependency-abuse'],
@@ -101,3 +100,9 @@ export function isCanonicalPath(path) {
 export const LEGACY_REDIRECTS = Object.fromEntries(
   CANONICAL_ROUTES.flatMap((r) => (r.legacy || []).map((from) => [from, r.path]))
 );
+
+/** Temporary program-page redirects until updated copy is approved. */
+export const TEMPORARY_REDIRECTS = {
+  '/faith-based-program': '/programs-locations',
+  '/comprehensive-approach': '/programs-locations',
+};

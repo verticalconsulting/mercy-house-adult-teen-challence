@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { CANONICAL_ROUTES, INDEXABLE_PATHS, isCanonicalPath } from '../canonical-map.js';
+import { CANONICAL_ROUTES, INDEXABLE_PATHS, isCanonicalPath, LEGACY_REDIRECTS, TEMPORARY_REDIRECTS } from '../canonical-map.js';
+import { buildSitemap } from '../sitemap.js';
 import { pageSeo } from '../seo.js';
 
 // Staff dashboards and the /home alias are deliberately absent from the
@@ -23,6 +24,22 @@ describe('canonical map', () => {
     for (const { legacy = [] } of CANONICAL_ROUTES) {
       for (const from of legacy) expect(from.startsWith('/'), from).toBe(true);
     }
+  });
+
+  it('keeps the retired program URLs out of canonical metadata and redirects them temporarily', () => {
+    const sitemap = buildSitemap('https://mercyhouseatc.com');
+    for (const path of ['/faith-based-program', '/comprehensive-approach']) {
+      expect(TEMPORARY_REDIRECTS[path]).toBe('/programs-locations');
+      expect(LEGACY_REDIRECTS[path]).toBeUndefined();
+      expect(isCanonicalPath(path)).toBe(false);
+      expect(INDEXABLE_PATHS).not.toContain(path);
+      expect(pageSeo[path]).toBeUndefined();
+      expect(sitemap).not.toContain(`<loc>https://mercyhouseatc.com${path}</loc>`);
+    }
+    expect(INDEXABLE_PATHS).toContain('/programs-locations');
+    expect(isCanonicalPath('/get-help-now')).toBe(true);
+    expect(isCanonicalPath('/programs-locations/mens-campus')).toBe(true);
+    expect(isCanonicalPath('/programs-locations/womens-campus')).toBe(true);
   });
 
   it('marks the two public form pages noindex', () => {

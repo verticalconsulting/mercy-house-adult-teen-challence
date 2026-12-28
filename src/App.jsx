@@ -7,6 +7,7 @@ import { pagesConfig } from './pages.config'
 import { BrowserRouter as Router, Navigate, Route, Routes } from 'react-router-dom';
 import { createPageUrl } from './utils';
 import PageNotFound from './lib/PageNotFound';
+import { TEMPORARY_REDIRECTS } from './lib/canonical-map.js';
 const MeetTheTeam = lazy(() => import('./pages/MeetTheTeam'));
 const WomensCampusGallery = lazy(() => import('./pages/WomensCampusGallery'));
 const FreedomClassic = lazy(() => import('./pages/FreedomClassic'));
@@ -22,7 +23,6 @@ const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const TermsConditions = lazy(() => import('./pages/TermsConditions'));
 const HelpForDependency = lazy(() => import('./pages/HelpForDependency'));
 const MicroBusinesses = lazy(() => import('./pages/MicroBusinesses'));
-const ComprehensiveApproach = lazy(() => import('./pages/ComprehensiveApproach'));
 const Careers = lazy(() => import('./pages/Careers'));
 const Internship = lazy(() => import('./pages/Internship'));
 const MediaResources = lazy(() => import('./pages/MediaResources'));
@@ -117,7 +117,10 @@ const AuthenticatedApp = () => {
       <Route path={createPageUrl('NewsAndUpdates')} element={<LayoutWrapper currentPageName="NewsAndUpdates"><NewsAndUpdates /></LayoutWrapper>} />
       <Route path={createPageUrl('WomensCenterCalendar')} element={<LayoutWrapper currentPageName="WomensCenterCalendar"><WomensCenterCalendar /></LayoutWrapper>} />
       <Route path={createPageUrl('MicroBusinesses')} element={<LayoutWrapper currentPageName="MicroBusinesses"><MicroBusinesses /></LayoutWrapper>} />
-      <Route path={createPageUrl('ComprehensiveApproach')} element={<LayoutWrapper currentPageName="ComprehensiveApproach"><ComprehensiveApproach /></LayoutWrapper>} />
+      {/* The former program overview is offline pending approved replacement copy. */}
+      {Object.entries(TEMPORARY_REDIRECTS).map(([from, to]) => (
+        <Route key={from} path={from} element={<Navigate to={to} replace />} />
+      ))}
       <Route path={createPageUrl('Careers')} element={<LayoutWrapper currentPageName="Careers"><Careers /></LayoutWrapper>} />
       <Route path={createPageUrl('Internship')} element={<LayoutWrapper currentPageName="Internship"><Internship /></LayoutWrapper>} />
       <Route path={createPageUrl('MediaResources')} element={<LayoutWrapper currentPageName="MediaResources"><MediaResources /></LayoutWrapper>} />

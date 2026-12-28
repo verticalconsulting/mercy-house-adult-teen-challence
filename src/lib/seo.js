@@ -64,12 +64,6 @@ export const pageSeo = {
       'Explore the residential recovery programs at Mercy House Adult & Teen Challenge — faith-based addiction recovery for men and women in Mississippi. Find your path.',
     path: '/programs-locations',
   },
-  '/faith-based-program': {
-    title: 'Our Comprehensive Approach | Mercy House Adult & Teen Challenge',
-    description:
-      "Discover Mercy House's comprehensive approach to recovery — faith, counseling, education, and workforce development for lasting life change. Take the first step.",
-    path: '/faith-based-program',
-  },
   '/workforce-development': {
     title: 'Workforce Development | Mercy House Adult & Teen Challenge',
     description:

@@ -12,7 +12,7 @@
  *   npm run verify:seo
  *   VERIFY_ORIGIN=https://staging.example.com npm run verify:seo
  */
-import { CANONICAL_ROUTES, INDEXABLE_PATHS, LEGACY_REDIRECTS } from '../src/lib/canonical-map.js';
+import { CANONICAL_ROUTES, INDEXABLE_PATHS, LEGACY_REDIRECTS, TEMPORARY_REDIRECTS } from '../src/lib/canonical-map.js';
 
 const ORIGIN = process.env.VERIFY_ORIGIN || 'https://mercyhouseatc.com';
 const UA = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
@@ -139,12 +139,32 @@ for (const [from, to] of Object.entries(LEGACY_REDIRECTS)) {
   }
 }
 
+// Temporarily retired URLs must bypass stale prerendered content at the edge.
+for (const [from, to] of Object.entries(TEMPORARY_REDIRECTS)) {
+  try {
+    const res = await get(`${ORIGIN}${from}`);
+    if (res.status !== 302) {
+      fail(from, `expected temporary 302, got ${res.status}`);
+      continue;
+    }
+    const location = res.headers.get('location') || '';
+    if (location !== `${ORIGIN}${to}` && location !== to) {
+      fail(from, `302s to ${location}, expected ${to}`);
+    }
+  } catch (err) {
+    fail(from, `temporary redirect check failed: ${err.message}`);
+  }
+}
+
 // The sitemap must advertise exactly the indexable set.
 try {
   const sitemap = await (await get(`${ORIGIN}/sitemap.xml`)).text();
   for (const path of INDEXABLE_PATHS) {
     const loc = path === '/' ? `${ORIGIN}/` : `${ORIGIN}${path}`;
     if (!sitemap.includes(`<loc>${loc}</loc>`)) fail(path, 'missing from sitemap.xml');
+  }
+  for (const path of Object.keys(TEMPORARY_REDIRECTS)) {
+    if (sitemap.includes(`<loc>${ORIGIN}${path}</loc>`)) fail(path, 'temporary redirect is listed in sitemap.xml');
   }
   for (const { path, noindex } of CANONICAL_ROUTES) {
     if (noindex && sitemap.includes(`<loc>${ORIGIN}${path}</loc>`)) {
